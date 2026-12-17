@@ -63,12 +63,11 @@ export function computeDimensions(raw = {}) {
   const clipGrooveD = Math.max(0.2, Number(raw.clip_groove_d ?? 0.4));
   const clipStackCount = Math.max(1, Math.min(20, Math.round(Number(raw.clip_stack_count) || 2)));
   const clipIncludeLid = Boolean(raw.clip_include_lid ?? false);
-  const clipLengthInput = Math.max(0, Number(raw.clip_length ?? 0.0));
+  const clipLengthInput = Number(raw.clip_length ?? 10.0);
   const clipWallTh = Math.max(1.2, Number(raw.clip_wall_th ?? 2.0));
   const clipClearance = Math.max(0.05, Number(raw.clip_clearance ?? 0.2));
 
-  const autoClipLen = Math.max(10.0, totalW - 10.0);
-  const actualClipLen = clipLengthInput > 0 ? Math.max(5.0, clipLengthInput) : autoClipLen;
+  const actualClipLen = Math.max(4.0, clipLengthInput > 0 ? clipLengthInput : 10.0);
   const stackPitch = bodyH + stackGap;
   const clipSpanH = clipIncludeLid
     ? clipStackCount * stackPitch + lidBodyH
@@ -83,7 +82,7 @@ export function computeDimensions(raw = {}) {
     totalH, topStepH, bodyH, lidBodyH, lidTotalH,
     snapEnabled, snapHookH, snapGrooveH, snapTabW, snapBeamLen, snapSlitW, snapSpacing,
     clipGrooveEnabled, clipGrooveW, clipGrooveD,
-    clipStackCount, clipIncludeLid, clipLengthInput, autoClipLen, actualClipLen,
+    clipStackCount, clipIncludeLid, clipLengthInput, actualClipLen,
     clipWallTh, clipClearance, clipSpanH, clipInnerH, clipTotalH,
   };
 }
