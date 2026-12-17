@@ -230,8 +230,8 @@ function applyTopSnapGrooves(shape, d, totalH) {
 }
 
 /**
- * Cut through-grooves on top (z=bodyH) and bottom (z=0) along the ±Y flange edges
- * (the two edges without snap tabs) for the C-clip retaining jig.
+ * Cut support-free trapezoidal V-grooves on top (z=bodyH) and bottom (z=0)
+ * along the ±Y flange edges (the two edges without snap tabs) for the C-clip retaining jig.
  */
 function applyClipGrooves(shape, d, bodyH) {
   if (!d.clipGrooveEnabled) return shape;
@@ -239,15 +239,38 @@ function applyClipGrooves(shape, d, bodyH) {
 
   const gw = Math.min(d.clipGrooveW, Math.max(0.4, d.stepW * 0.55));
   const gd = Math.min(d.clipGrooveD, Math.max(0.2, bodyH * 0.35));
+  const gwTip = Math.max(0.35, Math.min(gw * 0.32, gw - 0.4));
   const yCenter = d.totalL / 2.0 - d.stepW / 2.0;
   const cutLen = d.totalW + 4.0;
+  const hwOpen = gw / 2.0;
+  const hwTip = gwTip / 2.0;
 
-  const cuts = [
-    makeCenteredBox(cutLen, gw, gd + 0.2, 0, yCenter, bodyH - gd / 2.0 + 0.1),
-    makeCenteredBox(cutLen, gw, gd + 0.2, 0, -yCenter, bodyH - gd / 2.0 + 0.1),
-    makeCenteredBox(cutLen, gw, gd + 0.2, 0, yCenter, gd / 2.0 - 0.1),
-    makeCenteredBox(cutLen, gw, gd + 0.2, 0, -yCenter, gd / 2.0 - 0.1),
-  ];
+  const cuts = [];
+  for (const yc of [yCenter, -yCenter]) {
+    // Top trapezoidal V-groove (z = bodyH downward)
+    const topCut = draw([yc - hwOpen, bodyH + 0.2])
+      .lineTo([yc + hwOpen, bodyH + 0.2])
+      .lineTo([yc + hwOpen, bodyH])
+      .lineTo([yc + hwTip, bodyH - gd])
+      .lineTo([yc - hwTip, bodyH - gd])
+      .lineTo([yc - hwOpen, bodyH])
+      .close()
+      .sketchOnPlane('YZ', -cutLen / 2.0)
+      .extrude(cutLen);
+    cuts.push(topCut);
+
+    // Bottom trapezoidal V-groove (z = 0 upward, support-free overhang)
+    const botCut = draw([yc - hwOpen, -0.2])
+      .lineTo([yc + hwOpen, -0.2])
+      .lineTo([yc + hwOpen, 0.0])
+      .lineTo([yc + hwTip, gd])
+      .lineTo([yc - hwTip, gd])
+      .lineTo([yc - hwOpen, 0.0])
+      .close()
+      .sketchOnPlane('YZ', -cutLen / 2.0)
+      .extrude(cutLen);
+    cuts.push(botCut);
+  }
   return shape.cut(makeCompound(cuts));
 }
 
@@ -413,12 +436,15 @@ export function buildClip(rawParams) {
   const refBodyH = d.clipIncludeLid ? Math.min(d.bodyH, d.lidBodyH) : d.bodyH;
   const gd = Math.min(d.clipGrooveD, Math.max(0.2, refBodyH * 0.35));
 
-  const ribW = Math.max(0.5, gw - 0.25);
+  const ribW = Math.max(0.55, gw - 0.25);
+  const ribTipW = Math.max(0.35, Math.min(ribW * 0.42, ribW - 0.3));
   const ribH = Math.max(0.25, gd - 0.15);
 
   const ribCenterY = wall + clr + d.stepW / 2.0;
   const ribY0 = ribCenterY - ribW / 2.0;
   const ribY1 = ribCenterY + ribW / 2.0;
+  const ribTipY0 = ribCenterY - ribTipW / 2.0;
+  const ribTipY1 = ribCenterY + ribTipW / 2.0;
 
   const maxReach = wall + clr + d.stepW - 0.15;
   let armTipY = Math.min(maxReach, ribY1 + 0.5);
@@ -433,14 +459,14 @@ export function buildClip(rawParams) {
     [armTipY, 0.0],
     [armTipY, innerZ0],
     [ribY1, innerZ0],
-    [ribY1, innerZ0 + ribH],
-    [ribY0, innerZ0 + ribH],
+    [ribTipY1, innerZ0 + ribH],
+    [ribTipY0, innerZ0 + ribH],
     [ribY0, innerZ0],
     [wall, innerZ0],
     [wall, innerZ1],
     [ribY0, innerZ1],
-    [ribY0, innerZ1 - ribH],
-    [ribY1, innerZ1 - ribH],
+    [ribTipY0, innerZ1 - ribH],
+    [ribTipY1, innerZ1 - ribH],
     [ribY1, innerZ1],
     [armTipY, innerZ1],
     [armTipY, topZ],
