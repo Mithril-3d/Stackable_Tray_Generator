@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stackable Tray Generator — Parametric Chip Tray, Lid &amp; C-Clip (STEP / STL)</title>
+  <meta name="description" content="Browser-based parametric generator for dust-proof stacking chip trays, stackable lids, and slide-on C-clip retaining jigs. Exports STEP and STL locally via OpenCASCADE WASM.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='6' fill='%232563eb'/%3E%3Cpath d='M16 7l9 5-9 5-9-5 9-5zM7 12v9l9 5v-9M25 12v9l-9 5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+</head>
+<body>
+  <div class="container">
+    <aside class="control-panel">
+      <header class="panel-header">
+        <div class="panel-header-left">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+              <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+              <line x1="12" y1="22.08" x2="12" y2="12" />
+            </svg>
+          </div>
+          <div>
+            <h1 data-i18n="appTitle">Stackable Tray Generator</h1>
+            <p data-i18n="appSubtitle">Parametric dust-proof chip tray · STEP &amp; STL in browser</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="header-btn" id="btn-lang">日本語</button>
+          <a class="header-btn" href="https://github.com/Mithril-3d/Stackable_Tray_Generator" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </div>
+      </header>
+
+      <div class="control-panel-scroll">
+        <!-- Model Type -->
+        <div class="section">
+          <div class="section-title" data-i18n="secModelType">Model Type</div>
+          <div class="type-selector" role="tablist">
+            <button type="button" class="type-btn active" id="type-box" data-type="box" data-i18n="typeBox">Tray Body</button>
+            <button type="button" class="type-btn" id="type-lid" data-type="lid" data-i18n="typeLid">Stackable Lid</button>
+            <button type="button" class="type-btn" id="type-clip" data-type="clip" data-i18n="typeClip">C-Clip Jig</button>
+          </div>
+        </div>
+
+        <!-- Presets -->
+        <div class="section">
+          <div class="section-title" data-i18n="secPresets">Presets</div>
+          <div class="preset-grid" role="tablist">
+            <button type="button" class="preset-item active" data-preset="preset-25">
+              <span class="preset-name">26×26 mm</span>
+              <span class="preset-meta">3×3</span>
+            </button>
+            <button type="button" class="preset-item" data-preset="preset-26-4x4">
+              <span class="preset-name">26×26 mm</span>
+              <span class="preset-meta">4×4</span>
+            </button>
+            <button type="button" class="preset-item" data-preset="preset-14">
+              <span class="preset-name">15×24 mm</span>
+              <span class="preset-meta">6×4</span>
+            </button>
+            <button type="button" class="preset-item" data-preset="preset-14-4x3">
+              <span class="preset-name">15×24 mm</span>
+              <span class="preset-meta">4×3</span>
+            </button>
+            <button type="button" class="preset-item preset-full" data-preset="preset-custom">
+              <span class="preset-name" data-i18n="presetCustomName">Custom</span>
+              <span class="preset-meta" data-i18n="presetCustomMeta">Free size</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Sample Size & Grid -->
+        <div class="section">
+          <div class="section-title" data-i18n="secSampleGrid">Sample Size &amp; Grid</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="sample-w" data-i18n="lblSampleW">Sample Width X (mm)</label>
+              <input type="number" id="sample-w" value="26" min="5" max="100" step="0.5">
+            </div>
+            <div class="form-group">
+              <label for="sample-h" data-i18n="lblSampleH">Sample Depth Y (mm)</label>
+              <input type="number" id="sample-h" value="26" min="5" max="100" step="0.5">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="grid-x" data-i18n="lblGridX">Columns (X)</label>
+              <input type="number" id="grid-x" value="3" min="1" max="12" step="1">
+            </div>
+            <div class="form-group">
+              <label for="grid-y" data-i18n="lblGridY">Rows (Y)</label>
+              <input type="number" id="grid-y" value="3" min="1" max="12" step="1">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="clearance" data-i18n="lblClearance">Pocket Clearance (mm)</label>
+              <input type="number" id="clearance" value="0.8" min="0.1" max="5.0" step="0.1">
+            </div>
+            <div class="form-group box-only-field">
+              <label for="notch-w" data-i18n="lblNotchW">Tweezer Notch Dia. (mm)</label>
+              <input type="number" id="notch-w" value="8.0" min="0.0" max="20.0" step="0.5">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group box-only-field">
+              <label for="slope-depth" data-i18n="lblSlopeDepth">Scoop Slope Depth (mm)</label>
+              <input type="number" id="slope-depth" value="0.4" min="0.0" max="5.0" step="0.1">
+            </div>
+            <div class="form-group"></div>
+          </div>
+        </div>
+
+        <!-- Depth, Wall & Stacking -->
+        <div class="section">
+          <div class="section-title" data-i18n="secStacking">Depth, Wall &amp; Stacking</div>
+          <div class="form-row">
+            <div class="form-group box-only-field">
+              <label for="pocket-depth" data-i18n="lblPocketDepth">Pocket Depth (mm)</label>
+              <input type="number" id="pocket-depth" value="2.0" min="1.0" max="30.0" step="0.5">
+            </div>
+            <div class="form-group">
+              <label for="floor-th" data-i18n="lblFloorTh">Floor Thickness (mm)</label>
+              <input type="number" id="floor-th" value="1.6" min="0.2" max="10.0" step="0.1">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="step-h" data-i18n="lblStepH">Skirt Depth (mm)</label>
+              <input type="number" id="step-h" value="2.0" min="0.0" max="10.0" step="0.1">
+            </div>
+            <div class="form-group">
+              <label for="step-w" data-i18n="lblStepW">Skirt Width (mm)</label>
+              <input type="number" id="step-w" value="4.0" min="0.5" max="10.0" step="0.1">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="stack-gap" data-i18n="lblStackGap">Finger Gap (mm)</label>
+              <input type="number" id="stack-gap" value="0.6" min="0.0" max="5.0" step="0.1">
+            </div>
+            <div class="form-group box-only-field">
+              <label for="margin-h" data-i18n="lblMarginH">Height Margin (mm)</label>
+              <input type="number" id="margin-h" value="0.0" min="0.0" max="20.0" step="0.5">
+            </div>
+          </div>
+        </div>
+
+        <!-- Snap-Fit Lock -->
+        <div class="section">
+          <div class="toggle-row">
+            <label for="snap-enabled" class="toggle-label" data-i18n="lblSnapEnabled">Snap-Fit Lock</label>
+            <label class="toggle-switch">
+              <input type="checkbox" id="snap-enabled" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <p class="helper-text" data-i18n="helpSnap">Adds cantilever snap tabs on the skirt (±X) and receiver grooves on the core.</p>
+
+          <div id="snap-details" class="sub-panel">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="snap-hook-h" data-i18n="lblSnapHookH">Tab Protrusion (mm)</label>
+                <input type="number" id="snap-hook-h" value="0.2" min="0.1" max="1.5" step="0.05">
+              </div>
+              <div class="form-group">
+                <label for="snap-groove-h" data-i18n="lblSnapGrooveH">Groove Depth (mm)</label>
+                <input type="number" id="snap-groove-h" value="0.4" min="0.1" max="1.5" step="0.05">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="snap-tab-w" data-i18n="lblSnapTabW">Tab Width (mm)</label>
+                <input type="number" id="snap-tab-w" value="4.0" min="2.0" max="15.0" step="0.5">
+              </div>
+              <div class="form-group">
+                <label for="snap-beam-len" data-i18n="lblSnapBeamLen">Beam Length (mm)</label>
+                <input type="number" id="snap-beam-len" value="6.0" min="3.0" max="20.0" step="0.5">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="snap-slit-w" data-i18n="lblSnapSlitW">Slit Width (mm)</label>
+                <input type="number" id="snap-slit-w" value="0.8" min="0.2" max="3.0" step="0.1">
+              </div>
+              <div class="form-group">
+                <label for="snap-spacing" data-i18n="lblSnapSpacing">Tab Spacing (mm)</label>
+                <input type="number" id="snap-spacing" value="45.0" min="10.0" max="100.0" step="1.0">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- C-Clip Retaining Jig -->
+        <div class="section">
+          <div class="toggle-row">
+            <label for="clip-groove-enabled" class="toggle-label" data-i18n="lblClipGrooveEnabled">C-Clip Through-Grooves</label>
+            <label class="toggle-switch">
+              <input type="checkbox" id="clip-groove-enabled" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <p class="helper-text" data-i18n="helpClip">Cuts top &amp; bottom through-grooves along the ±Y flange edges for a slide-on C-clip retaining jig.</p>
+
+          <div id="clip-details" class="sub-panel">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="clip-groove-w" data-i18n="lblClipGrooveW">Groove Width (mm)</label>
+                <input type="number" id="clip-groove-w" value="1.4" min="0.6" max="4.0" step="0.1">
+              </div>
+              <div class="form-group">
+                <label for="clip-groove-d" data-i18n="lblClipGrooveD">Groove Depth (mm)</label>
+                <input type="number" id="clip-groove-d" value="0.8" min="0.3" max="2.5" step="0.1">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="clip-stack-count" data-i18n="lblClipStackCount">Stacked Trays</label>
+                <input type="number" id="clip-stack-count" value="2" min="1" max="20" step="1">
+                <div class="chip-row">
+                  <button type="button" class="chip-btn active" data-stack="2">2×</button>
+                  <button type="button" class="chip-btn" data-stack="3">3×</button>
+                  <button type="button" class="chip-btn" data-stack="4">4×</button>
+                  <button type="button" class="chip-btn" data-stack="5">5×</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="clip-length" data-i18n="lblClipLength">Clip Width (0 = X − 10)</label>
+                <input type="number" id="clip-length" value="0" min="0" max="300" step="1.0">
+                <span class="helper-text" id="clip-length-hint">Auto: --- mm</span>
+              </div>
+            </div>
+            <div class="toggle-row" style="margin-top: 8px; margin-bottom: 8px;">
+              <label for="clip-include-lid" class="toggle-label" style="font-size: 12px;" data-i18n="lblClipIncludeLid">Include Top Lid in Stack</label>
+              <label class="toggle-switch">
+                <input type="checkbox" id="clip-include-lid">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="clip-wall-th" data-i18n="lblClipWallTh">Clip Wall Thick. (mm)</label>
+                <input type="number" id="clip-wall-th" value="2.0" min="1.2" max="5.0" step="0.2">
+              </div>
+              <div class="form-group">
+                <label for="clip-clearance" data-i18n="lblClipClearance">Clip Clearance (mm)</label>
+                <input type="number" id="clip-clearance" value="0.2" min="0.05" max="1.0" step="0.05">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Summary + Cross-Section Diagram -->
+        <div class="section">
+          <div class="section-title" id="summary-title">Dimensions Summary (Tray)</div>
+          <div class="summary-list">
+            <div class="summary-row">
+              <span class="summary-label" data-i18n="sumPocket">Pocket Inner Size</span>
+              <strong id="out-pocket-size" class="summary-val">---</strong>
+            </div>
+            <div class="summary-row">
+              <span class="summary-label" data-i18n="sumOuter">Outer Size (X × Y)</span>
+              <strong id="out-total-size" class="summary-val accent">---</strong>
+            </div>
+            <div class="summary-row divider">
+              <span class="summary-label" data-i18n="sumBodyH">Body Flange Height</span>
+              <strong id="out-body-h" class="summary-val">---</strong>
+            </div>
+            <div class="summary-row">
+              <span class="summary-label" data-i18n="sumStackGap">Finger Gap</span>
+              <strong id="out-stack-gap" class="summary-val">---</strong>
+            </div>
+            <div class="summary-row">
+              <span class="summary-label" data-i18n="sumStepW">Skirt Width</span>
+              <strong id="out-step-w" class="summary-val">---</strong>
+            </div>
+            <div class="summary-row divider">
+              <span class="summary-label" data-i18n="sumStepH">Skirt Depth</span>
+              <strong id="out-step-h" class="summary-val">---</strong>
+            </div>
+            <div class="summary-row">
+              <span class="summary-label" data-i18n="sumTopStepH">Top Step Height</span>
+              <strong id="out-top-step-h" class="summary-val amber">---</strong>
+            </div>
+            <div class="summary-row">
+              <span class="summary-label" data-i18n="sumTotalH">Total Height</span>
+              <strong id="out-total-h" class="summary-val">---</strong>
+            </div>
+            <div class="summary-row divider">
+              <span class="summary-label" data-i18n="sumClipSize">C-Clip (Width × Height)</span>
+              <strong id="out-clip-size" class="summary-val">---</strong>
+            </div>
+          </div>
+
+          <div class="diagram-box">
+            <div class="diagram-caption" data-i18n="diagramCaption">Stacking Cross-Section</div>
+            <svg viewBox="-150 20 510 365" class="diagram-svg" aria-label="Stacking Cross-Section">
+              <defs>
+                <marker id="arrow-start" markerWidth="6" markerHeight="6" refX="1.5" refY="3" orient="auto" markerUnits="strokeWidth">
+                  <path d="M6,0 L6,6 L0,3 Z" fill="#64748b" />
+                </marker>
+                <marker id="arrow-end" markerWidth="6" markerHeight="6" refX="4.5" refY="3" orient="auto" markerUnits="strokeWidth">
+                  <path d="M0,0 L0,6 L6,3 Z" fill="#64748b" />
+                </marker>
+              </defs>
+              <path id="svg-path-lower" fill="#e2e8f0" stroke="#475569" stroke-width="2" stroke-linejoin="round" />
+              <path id="svg-path-upper" fill="#dbeafe" stroke="#2563eb" stroke-width="2" stroke-linejoin="round" />
+
+              <line id="svg-line-gap-top" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 2" />
+              <line id="svg-line-gap-bottom" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 2" />
+              <line id="svg-line-gap-arrow" stroke="#64748b" stroke-width="1.5" marker-start="url(#arrow-start)" marker-end="url(#arrow-end)" />
+              <text id="svg-lbl-stack-gap" fill="#475569" font-size="13" text-anchor="end" font-weight="600">Finger Gap</text>
+              <text id="svg-val-stack-gap" fill="#1d4ed8" font-size="16" text-anchor="end" font-weight="700">0.6mm</text>
+
+              <line id="svg-line-step-bottom" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 2" />
+              <line id="svg-line-step-top" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 2" />
+              <line id="svg-line-step-arrow" stroke="#64748b" stroke-width="1.5" marker-start="url(#arrow-start)" marker-end="url(#arrow-end)" />
+              <text id="svg-lbl-step-h" fill="#475569" font-size="13" text-anchor="start" font-weight="600">Skirt Depth</text>
+              <text id="svg-val-step-h" fill="#1d4ed8" font-size="16" text-anchor="start" font-weight="700">2.0mm</text>
+
+              <line id="svg-line-top-step-bottom" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 2" />
+              <line id="svg-line-top-step-top" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 2" />
+              <line id="svg-line-top-step-arrow" stroke="#64748b" stroke-width="1.5" marker-start="url(#arrow-start)" marker-end="url(#arrow-end)" />
+              <text id="svg-lbl-top-step-h" fill="#475569" font-size="13" text-anchor="start" font-weight="600">Top Step</text>
+              <text id="svg-val-top-step-h" fill="#b45309" font-size="16" text-anchor="start" font-weight="700">2.6mm</text>
+
+              <path id="svg-line-clearance" fill="none" stroke="#64748b" stroke-width="1.5" />
+              <text id="svg-lbl-clearance" fill="#475569" font-size="13" text-anchor="end" font-weight="600">Fit Clearance</text>
+              <text id="svg-val-clearance" fill="#0f766e" font-size="16" text-anchor="end" font-weight="700">0.2mm</text>
+
+              <line id="svg-line-pocket-top" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 2" />
+              <line id="svg-line-pocket-bottom" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 2" />
+              <line id="svg-line-pocket-arrow" stroke="#64748b" stroke-width="1.5" marker-start="url(#arrow-start)" marker-end="url(#arrow-end)" />
+              <text id="svg-lbl-pocket-depth" fill="#475569" font-size="13" text-anchor="end" font-weight="600">Pocket Depth</text>
+              <text id="svg-val-pocket-depth" fill="#0f172a" font-size="16" text-anchor="end" font-weight="700">2.0mm</text>
+
+              <line id="svg-line-floor-top" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 2" />
+              <line id="svg-line-floor-bottom" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 2" />
+              <line id="svg-line-floor-arrow" stroke="#64748b" stroke-width="1.5" marker-start="url(#arrow-start)" marker-end="url(#arrow-end)" />
+              <text id="svg-lbl-floor-th" fill="#475569" font-size="13" text-anchor="end" font-weight="600">Floor Thick.</text>
+              <text id="svg-val-floor-th" fill="#b45309" font-size="16" text-anchor="end" font-weight="700">1.6mm</text>
+
+              <line id="svg-line-stepw-left" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 2" />
+              <line id="svg-line-stepw-right" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 2" />
+              <line id="svg-line-stepw-arrow" stroke="#64748b" stroke-width="1.5" marker-start="url(#arrow-start)" marker-end="url(#arrow-end)" />
+              <text id="svg-lbl-step-w" fill="#475569" font-size="13" text-anchor="middle" font-weight="600">Skirt Width</text>
+              <text id="svg-val-step-w" fill="#0f172a" font-size="16" text-anchor="middle" font-weight="700">4.0mm</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Export Actions -->
+      <div class="actions">
+        <div class="action-row">
+          <button type="button" class="btn btn-primary" id="btn-export-step" data-i18n="btnExportStep">Export STEP</button>
+          <button type="button" class="btn btn-dark" id="btn-export-stl" data-i18n="btnExportStl">Export STL</button>
+        </div>
+        <div class="action-row">
+          <button type="button" class="btn btn-accent-outline" id="btn-bundle-step" data-i18n="btnBundleStep">Bundle ZIP (STEP)</button>
+          <button type="button" class="btn btn-outline" id="btn-bundle-stl" data-i18n="btnBundleStl">Bundle ZIP (STL)</button>
+        </div>
+        <div class="footer-privacy" data-i18n="footerPrivacy">100% client-side OpenCASCADE WASM · No files uploaded</div>
+      </div>
+    </aside>
+
+    <!-- 3D Viewport -->
+    <main class="preview-container">
+      <div id="canvas-holder"></div>
+
+      <div class="viewport-toolbar" role="toolbar">
+        <button type="button" class="view-btn" data-view="iso" data-i18n="viewIso">Iso</button>
+        <button type="button" class="view-btn" data-view="top" data-i18n="viewTop">Top</button>
+        <button type="button" class="view-btn" data-view="front" data-i18n="viewFront">Front</button>
+        <button type="button" class="view-btn" data-view="bottom" data-i18n="viewBottom">Bottom</button>
+        <span class="toolbar-sep" aria-hidden="true"></span>
+        <button type="button" class="view-btn active" id="btn-toggle-dims" data-i18n="viewDims">Dims</button>
+        <span class="toolbar-sep" aria-hidden="true"></span>
+        <label class="color-picker-wrap" id="color-picker-wrap" title="Model Preview Color">
+          <input type="color" id="model-color-picker" class="color-picker-input" value="#d5dbe3" aria-label="Model Preview Color">
+        </label>
+      </div>
+
+      <div class="viewport-hint" data-i18n="viewportHint">Left-drag: Rotate / Right-drag: Pan / Scroll: Zoom</div>
+      <div class="viewport-stats" id="viewport-stats" style="display: none;"></div>
+
+      <div class="loader-overlay" id="loader" role="status" aria-live="polite">
+        <div class="spinner"></div>
+        <div class="loader-text" id="loader-text">Initializing CAD engine...</div>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
