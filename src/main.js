@@ -4,7 +4,7 @@ import { TRANSLATIONS } from './i18n.js';
 import { computeDimensions } from './cad/trayCad.js';
 import { TrayViewer } from './viewer.js';
 
-const STORAGE_KEY = 'stackable_tray_web_v1';
+const STORAGE_KEY = 'stackable_tray_web_v2';
 
 const DEFAULT_MODEL_COLORS = {
   box: '#d5dbe3',
@@ -19,7 +19,7 @@ const PRESETS = {
     step_h: 2, step_w: 4, stack_gap: 0.6, margin_h: 0,
     snap_enabled: true, snap_hook_h: 0.2, snap_groove_h: 0.4, snap_tab_w: 4,
     snap_beam_len: 6, snap_slit_w: 0.8, snap_spacing: 45,
-    clip_groove_enabled: true, clip_groove_w: 1.4, clip_groove_d: 0.8,
+    clip_groove_enabled: true, clip_groove_w: 1.4, clip_groove_d: 0.4,
     clip_stack_count: 2, clip_include_lid: false, clip_length: 0,
     clip_wall_th: 2.0, clip_clearance: 0.2,
   },
@@ -29,7 +29,7 @@ const PRESETS = {
     step_h: 2, step_w: 4, stack_gap: 0.6, margin_h: 0,
     snap_enabled: true, snap_hook_h: 0.2, snap_groove_h: 0.4, snap_tab_w: 4,
     snap_beam_len: 6, snap_slit_w: 0.8, snap_spacing: 45,
-    clip_groove_enabled: true, clip_groove_w: 1.4, clip_groove_d: 0.8,
+    clip_groove_enabled: true, clip_groove_w: 1.4, clip_groove_d: 0.4,
     clip_stack_count: 2, clip_include_lid: false, clip_length: 0,
     clip_wall_th: 2.0, clip_clearance: 0.2,
   },
@@ -39,7 +39,7 @@ const PRESETS = {
     step_h: 2, step_w: 4, stack_gap: 0.6, margin_h: 0,
     snap_enabled: true, snap_hook_h: 0.2, snap_groove_h: 0.4, snap_tab_w: 4,
     snap_beam_len: 6, snap_slit_w: 0.8, snap_spacing: 45,
-    clip_groove_enabled: true, clip_groove_w: 1.4, clip_groove_d: 0.8,
+    clip_groove_enabled: true, clip_groove_w: 1.4, clip_groove_d: 0.4,
     clip_stack_count: 2, clip_include_lid: false, clip_length: 0,
     clip_wall_th: 2.0, clip_clearance: 0.2,
   },
@@ -49,7 +49,7 @@ const PRESETS = {
     step_h: 2, step_w: 4, stack_gap: 0.6, margin_h: 0,
     snap_enabled: true, snap_hook_h: 0.2, snap_groove_h: 0.4, snap_tab_w: 4,
     snap_beam_len: 6, snap_slit_w: 0.8, snap_spacing: 40,
-    clip_groove_enabled: true, clip_groove_w: 1.4, clip_groove_d: 0.8,
+    clip_groove_enabled: true, clip_groove_w: 1.4, clip_groove_d: 0.4,
     clip_stack_count: 2, clip_include_lid: false, clip_length: 0,
     clip_wall_th: 2.0, clip_clearance: 0.2,
   },
@@ -59,7 +59,7 @@ const PRESETS = {
     step_h: 2, step_w: 4, stack_gap: 0.6, margin_h: 0,
     snap_enabled: true, snap_hook_h: 0.2, snap_groove_h: 0.4, snap_tab_w: 4,
     snap_beam_len: 6, snap_slit_w: 0.8, snap_spacing: 40,
-    clip_groove_enabled: true, clip_groove_w: 1.4, clip_groove_d: 0.8,
+    clip_groove_enabled: true, clip_groove_w: 1.4, clip_groove_d: 0.4,
     clip_stack_count: 2, clip_include_lid: false, clip_length: 0,
     clip_wall_th: 2.0, clip_clearance: 0.2,
   },

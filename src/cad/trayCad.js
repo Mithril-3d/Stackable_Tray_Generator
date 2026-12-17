@@ -60,7 +60,7 @@ export function computeDimensions(raw = {}) {
   // Clip groove & C-clip params
   const clipGrooveEnabled = Boolean(raw.clip_groove_enabled ?? true);
   const clipGrooveW = Math.max(0.4, Number(raw.clip_groove_w ?? 1.4));
-  const clipGrooveD = Math.max(0.2, Number(raw.clip_groove_d ?? 0.8));
+  const clipGrooveD = Math.max(0.2, Number(raw.clip_groove_d ?? 0.4));
   const clipStackCount = Math.max(1, Math.min(20, Math.round(Number(raw.clip_stack_count) || 2)));
   const clipIncludeLid = Boolean(raw.clip_include_lid ?? false);
   const clipLengthInput = Math.max(0, Number(raw.clip_length ?? 0.0));
@@ -239,7 +239,7 @@ function applyClipGrooves(shape, d, bodyH) {
 
   const gw = Math.min(d.clipGrooveW, Math.max(0.4, d.stepW * 0.55));
   const gd = Math.min(d.clipGrooveD, Math.max(0.2, bodyH * 0.35));
-  const gwTip = Math.max(0.35, Math.min(gw * 0.32, gw - 0.4));
+  const gwTip = Math.max(0.35, Math.min(gw - 0.2, gw - 2.0 * gd * 0.9));
   const yCenter = d.totalL / 2.0 - d.stepW / 2.0;
   const cutLen = d.totalW + 4.0;
   const hwOpen = gw / 2.0;
@@ -437,8 +437,8 @@ export function buildClip(rawParams) {
   const gd = Math.min(d.clipGrooveD, Math.max(0.2, refBodyH * 0.35));
 
   const ribW = Math.max(0.55, gw - 0.25);
-  const ribTipW = Math.max(0.35, Math.min(ribW * 0.42, ribW - 0.3));
-  const ribH = Math.max(0.25, gd - 0.15);
+  const ribH = Math.max(0.2, gd - 0.1);
+  const ribTipW = Math.max(0.35, Math.min(ribW - 0.2, ribW - 2.0 * ribH * 0.9));
 
   const ribCenterY = wall + clr + d.stepW / 2.0;
   const ribY0 = ribCenterY - ribW / 2.0;
