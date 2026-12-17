@@ -33,8 +33,8 @@ const PRESETS = {
     clip_stack_count: 2, clip_include_lid: false, clip_length: 0,
     clip_wall_th: 2.0, clip_clearance: 0.2,
   },
-  'preset-14': {
-    grid_x: 6, grid_y: 4, sample_w: 15, sample_h: 24, clearance: 0.8,
+  'preset-20-4x4': {
+    grid_x: 4, grid_y: 4, sample_w: 20, sample_h: 20, clearance: 0.8,
     notch_w: 8, slope_depth: 0.4, pocket_depth: 2, floor_th: 1.6,
     step_h: 2, step_w: 4, stack_gap: 0.6, margin_h: 0,
     snap_enabled: true, snap_hook_h: 0.2, snap_groove_h: 0.4, snap_tab_w: 4,
@@ -43,12 +43,12 @@ const PRESETS = {
     clip_stack_count: 2, clip_include_lid: false, clip_length: 0,
     clip_wall_th: 2.0, clip_clearance: 0.2,
   },
-  'preset-14-4x3': {
-    grid_x: 4, grid_y: 3, sample_w: 15, sample_h: 24, clearance: 0.8,
-    notch_w: 8, slope_depth: 0.4, pocket_depth: 2, floor_th: 1.6,
+  'preset-35-2x2': {
+    grid_x: 2, grid_y: 2, sample_w: 35, sample_h: 35, clearance: 0.8,
+    notch_w: 8, slope_depth: 0.4, pocket_depth: 3, floor_th: 1.6,
     step_h: 2, step_w: 4, stack_gap: 0.6, margin_h: 0,
     snap_enabled: true, snap_hook_h: 0.2, snap_groove_h: 0.4, snap_tab_w: 4,
-    snap_beam_len: 6, snap_slit_w: 0.8, snap_spacing: 45,
+    snap_beam_len: 6, snap_slit_w: 0.8, snap_spacing: 40,
     clip_groove_enabled: true, clip_groove_w: 1.4, clip_groove_d: 0.8,
     clip_stack_count: 2, clip_include_lid: false, clip_length: 0,
     clip_wall_th: 2.0, clip_clearance: 0.2,
