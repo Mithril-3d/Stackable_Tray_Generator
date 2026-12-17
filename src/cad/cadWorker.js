@@ -33,6 +33,17 @@ function makeFilename(modelType, params, ext) {
   return `stacking_tray_${suffix}.${ext}`;
 }
 
+function orientForExport(shape, modelType) {
+  if (modelType !== 'lid') return shape;
+  // Flip lid upside down on export so the flat top sits on z=0 (support-free printing)
+  let flipped = shape.rotate(180, [0, 0, 0], [1, 0, 0]);
+  const zMin = flipped.boundingBox.bounds[0][2];
+  if (Math.abs(zMin) > 1e-6) {
+    flipped = flipped.translate([0, 0, -zMin]);
+  }
+  return flipped;
+}
+
 self.onmessage = async (event) => {
   const { id, action, modelType, params, format } = event.data;
   try {
@@ -74,7 +85,8 @@ self.onmessage = async (event) => {
 
     if (action === 'export') {
       const ext = format === 'stl' ? 'stl' : 'step';
-      const shape = buildModelByType(modelType, params);
+      const rawShape = buildModelByType(modelType, params);
+      const shape = orientForExport(rawShape, modelType);
       try {
         const blob =
           ext === 'stl'
@@ -84,7 +96,8 @@ self.onmessage = async (event) => {
         const filename = makeFilename(modelType, params, ext);
         self.postMessage({ id, ok: true, buffer, filename }, [buffer]);
       } finally {
-        shape.delete();
+        if (shape !== rawShape) shape.delete();
+        rawShape.delete();
       }
       return;
     }
@@ -97,7 +110,8 @@ self.onmessage = async (event) => {
       const transfer = [];
 
       for (const t of types) {
-        const shape = buildModelByType(t, params);
+        const rawShape = buildModelByType(t, params);
+        const shape = orientForExport(rawShape, t);
         try {
           const blob =
             ext === 'stl'
@@ -107,7 +121,8 @@ self.onmessage = async (event) => {
           files.push({ filename: makeFilename(t, params, ext), buffer });
           transfer.push(buffer);
         } finally {
-          shape.delete();
+          if (shape !== rawShape) shape.delete();
+          rawShape.delete();
         }
       }
 
