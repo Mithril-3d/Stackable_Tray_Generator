@@ -216,11 +216,36 @@ function applyTopSnapGrooves(shape, d, totalH) {
   const xCore = wCore / 2;
   const yPositions = computeSnapTabYPositions(d.totalL, outerRad, tabW, d.snapSpacing, d.snapBeamLen);
 
+  const zBot = grooveZCenter - grooveHeight / 2.0;
+  const zTopIn = grooveZCenter + grooveHeight / 2.0;
+  const zTopOut = Math.min(totalH - 0.15, zTopIn + grooveDepth * 1.15);
+  const xIn = xCore - grooveDepth;
+  const xOut = xCore + 0.1;
+
   const grooves = [];
-  const gx = xCore - grooveDepth / 2 + 0.05;
   for (const y of yPositions) {
-    grooves.push(makeCenteredBox(grooveDepth + 0.1, grooveWidth, grooveHeight, gx, y, grooveZCenter));
-    grooves.push(makeCenteredBox(grooveDepth + 0.1, grooveWidth, grooveHeight, -gx, y, grooveZCenter));
+    // +X wall (support-free ~40-deg top taper)
+    grooves.push(
+      draw([xOut, zBot])
+        .lineTo([xIn, zBot])
+        .lineTo([xIn, zTopIn])
+        .lineTo([xCore, zTopOut])
+        .lineTo([xOut, zTopOut])
+        .close()
+        .sketchOnPlane('XZ', -y - grooveWidth / 2.0)
+        .extrude(grooveWidth)
+    );
+    // -X wall (support-free ~40-deg top taper)
+    grooves.push(
+      draw([-xOut, zBot])
+        .lineTo([-xIn, zBot])
+        .lineTo([-xIn, zTopIn])
+        .lineTo([-xCore, zTopOut])
+        .lineTo([-xOut, zTopOut])
+        .close()
+        .sketchOnPlane('XZ', -y - grooveWidth / 2.0)
+        .extrude(grooveWidth)
+    );
   }
   if (grooves.length > 0) {
     shape = shape.cut(makeCompound(grooves));
