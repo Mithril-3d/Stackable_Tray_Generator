@@ -77,6 +77,7 @@ export const TRANSLATIONS = {
 
     btnExportStep: 'Export STEP',
     btnExportStl: 'Export STL',
+    btnExport3mf: 'Export 3MF (Tray + Lid + 2× Clips)',
     btnBundleStep: 'Bundle ZIP (STEP)',
     btnBundleStl: 'Bundle ZIP (STL)',
     btnSaveDefaults: 'Save Settings',
@@ -94,6 +95,7 @@ export const TRANSLATIONS = {
     loadingInit: 'Initializing CAD engine...',
     loadingBuild: 'Building 3D model...',
     loadingExport: (fmt) => `Generating ${fmt.toUpperCase()}...`,
+    loading3mf: 'Generating All-in-One 3MF...',
     loadingBundle: (fmt) => `Building ZIP bundle (${fmt.toUpperCase()})...`,
     toastSaved: (name) => `Downloaded ${name}`,
     toastSettingsSaved: 'Settings saved to browser storage.',
@@ -178,6 +180,7 @@ export const TRANSLATIONS = {
 
     btnExportStep: 'STEP保存',
     btnExportStl: 'STL保存',
+    btnExport3mf: '一括3MF保存 (本体+蓋+クリップ×2)',
     btnBundleStep: '一括ZIP (STEP)',
     btnBundleStl: '一括ZIP (STL)',
     btnSaveDefaults: '設定をブラウザに保存',
@@ -195,6 +198,7 @@ export const TRANSLATIONS = {
     loadingInit: 'CADエンジンを初期化中...',
     loadingBuild: '3Dモデルを構築中...',
     loadingExport: (fmt) => `${fmt.toUpperCase()}ファイルを生成中...`,
+    loading3mf: '一括 3MF ファイルを生成中...',
     loadingBundle: (fmt) => `一括ZIP (${fmt.toUpperCase()}) を生成中...`,
     toastSaved: (name) => `${name} を保存しました`,
     toastSettingsSaved: '現在の設定をブラウザに保存しました。',

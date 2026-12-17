@@ -132,6 +132,34 @@ self.onmessage = async (event) => {
       return;
     }
 
+    if (action === 'export3mf') {
+      const d = computeDimensions(params);
+      const types = d.clipGrooveEnabled ? ['box', 'lid', 'clip'] : ['box', 'lid'];
+      const parts = [];
+      const transfer = [];
+
+      for (const t of types) {
+        const rawShape = buildModelByType(t, params);
+        const shape = orientForExport(rawShape, t);
+        try {
+          const meshData = shape.mesh({ tolerance: 0.05, angularTolerance: 0.1 });
+          const vertices = new Float32Array(meshData.vertices);
+          const triangles = new Uint32Array(meshData.triangles);
+          const bb = shape.boundingBox.bounds;
+          parts.push({ type: t, vertices, triangles, bounds: bb });
+          transfer.push(vertices.buffer, triangles.buffer);
+        } finally {
+          if (shape !== rawShape) shape.delete();
+          rawShape.delete();
+        }
+      }
+
+      const suffix = `${d.gridX}x${d.gridY}_sample_${formatDim(d.sampleW)}x${formatDim(d.sampleH)}`;
+      const filename = `stackable_tray_set_${suffix}.3mf`;
+      self.postMessage({ id, ok: true, parts, filename }, transfer);
+      return;
+    }
+
     throw new Error(`Unknown worker action: ${action}`);
   } catch (err) {
     self.postMessage({

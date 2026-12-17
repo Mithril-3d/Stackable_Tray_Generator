@@ -545,6 +545,125 @@ async function exportBundle(format) {
   }
 }
 
+function buildStandard3mfXml(parts) {
+  const fmt = (v) => Number(v.toFixed(4)).toString();
+  const objBlocks = [];
+  const items = [];
+  const gap = 8.0;
+
+  const byType = Object.fromEntries(parts.map((p) => [p.type, p]));
+  const boxPart = byType.box;
+  const lidPart = byType.lid;
+  const clipPart = byType.clip;
+
+  const getSize = (p) => {
+    const [[x0, y0, z0], [x1, y1, z1]] = p.bounds;
+    return {
+      dx: x1 - x0,
+      dy: y1 - y0,
+      dz: z1 - z0,
+      cx: (x0 + x1) / 2,
+      cy: (y0 + y1) / 2,
+      z0,
+    };
+  };
+
+  const addObject = (id, name, part) => {
+    const s = getSize(part);
+    const vLines = [];
+    const verts = part.vertices;
+    for (let i = 0; i < verts.length; i += 3) {
+      // Normalize each object around XY=(0,0) and resting on Z=0
+      vLines.push(
+        `<vertex x="${fmt(verts[i] - s.cx)}" y="${fmt(verts[i + 1] - s.cy)}" z="${fmt(verts[i + 2] - s.z0)}"/>`
+      );
+    }
+    const tLines = [];
+    const tris = part.triangles;
+    for (let i = 0; i < tris.length; i += 3) {
+      tLines.push(`<triangle v1="${tris[i]}" v2="${tris[i + 1]}" v3="${tris[i + 2]}"/>`);
+    }
+    objBlocks.push(
+      `    <object id="${id}" name="${name}" type="model">\n      <mesh>\n        <vertices>\n          ${vLines.join('\n          ')}\n        </vertices>\n        <triangles>\n          ${tLines.join('\n          ')}\n        </triangles>\n      </mesh>\n    </object>`
+    );
+    return s;
+  };
+
+  let boxS = null;
+  if (boxPart) {
+    boxS = addObject(1, 'Stackable_Tray', boxPart);
+    const tx = lidPart ? -(boxS.dx + gap) / 2 : 0;
+    items.push(`    <item objectid="1" transform="1 0 0 0 1 0 0 0 1 ${fmt(tx)} 0 0"/>`);
+  }
+  if (lidPart) {
+    const lidS = addObject(2, 'Stackable_Lid', lidPart);
+    const tx = boxS ? (lidS.dx + gap) / 2 : 0;
+    items.push(`    <item objectid="2" transform="1 0 0 0 1 0 0 0 1 ${fmt(tx)} 0 0"/>`);
+  }
+  if (clipPart) {
+    const clipS = addObject(3, 'C_Clip_Jig', clipPart);
+    const refL = boxS ? boxS.dy : 90;
+    const clipY = -(refL / 2 + gap + clipS.dy / 2);
+    const clipXOff = (clipS.dx + gap) / 2;
+    items.push(`    <item objectid="3" transform="1 0 0 0 1 0 0 0 1 ${fmt(-clipXOff)} ${fmt(clipY)} 0"/>`);
+    items.push(`    <item objectid="3" transform="1 0 0 0 1 0 0 0 1 ${fmt(clipXOff)} ${fmt(clipY)} 0"/>`);
+  }
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">
+  <metadata name="Application">Stackable Tray Generator</metadata>
+  <resources>
+${objBlocks.join('\n')}
+  </resources>
+  <build>
+${items.join('\n')}
+  </build>
+</model>`;
+}
+
+async function exportAll3mf() {
+  setLoader(true, t('loading3mf'));
+  try {
+    const params = readParamsFromUI();
+    const res = await callWorker({
+      action: 'export3mf',
+      params,
+    });
+
+    const contentTypesXml = `<?xml version="1.0" encoding="UTF-8"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>
+</Types>`;
+
+    const relsXml = `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>
+</Relationships>`;
+
+    const modelXml = buildStandard3mfXml(res.parts);
+
+    const zip = new JSZip();
+    zip.file('[Content_Types].xml', contentTypesXml);
+    zip.file('_rels/.rels', relsXml);
+    zip.file('3D/3dmodel.model', modelXml);
+
+    const blob = await zip.generateAsync({
+      type: 'blob',
+      compression: 'DEFLATE',
+      compressionOptions: { level: 6 },
+      mimeType: 'application/vnd.ms-package.3dmanufacturing-3dmodel+xml',
+    });
+    downloadBlob(blob, res.filename);
+    showToast(t('toastSaved', res.filename));
+  } catch (err) {
+    console.error(err);
+    showToast(t('toastExportError'), true);
+  } finally {
+    setLoader(false);
+  }
+}
+
 window.addEventListener('DOMContentLoaded', async () => {
   viewer = new TrayViewer(document.getElementById('canvas-holder'));
   initWorker();
@@ -661,6 +780,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   // Exports
   document.getElementById('btn-export-step').addEventListener('click', () => exportSingle('step'));
   document.getElementById('btn-export-stl').addEventListener('click', () => exportSingle('stl'));
+  document.getElementById('btn-export-3mf').addEventListener('click', () => exportAll3mf());
   document.getElementById('btn-bundle-step').addEventListener('click', () => exportBundle('step'));
   document.getElementById('btn-bundle-stl').addEventListener('click', () => exportBundle('stl'));
 
