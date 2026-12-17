@@ -454,27 +454,28 @@ export function buildClip(rawParams) {
   const innerZ1 = wall + d.clipInnerH;
   const topZ = d.clipTotalH;
 
+  // Draw C-profile on XY plane and extrude vertically along Z (support-free, max-strength print orientation)
   const rawPts = [
     [0.0, 0.0],
-    [armTipY, 0.0],
-    [armTipY, innerZ0],
-    [ribY1, innerZ0],
-    [ribTipY1, innerZ0 + ribH],
-    [ribTipY0, innerZ0 + ribH],
-    [ribY0, innerZ0],
-    [wall, innerZ0],
-    [wall, innerZ1],
-    [ribY0, innerZ1],
-    [ribTipY0, innerZ1 - ribH],
-    [ribTipY1, innerZ1 - ribH],
-    [ribY1, innerZ1],
-    [armTipY, innerZ1],
-    [armTipY, topZ],
-    [0.0, topZ],
+    [0.0, armTipY],
+    [innerZ0, armTipY],
+    [innerZ0, ribY1],
+    [innerZ0 + ribH, ribTipY1],
+    [innerZ0 + ribH, ribTipY0],
+    [innerZ0, ribY0],
+    [innerZ0, wall],
+    [innerZ1, wall],
+    [innerZ1, ribY0],
+    [innerZ1 - ribH, ribTipY0],
+    [innerZ1 - ribH, ribTipY1],
+    [innerZ1, ribY1],
+    [innerZ1, armTipY],
+    [topZ, armTipY],
+    [topZ, 0.0],
   ];
 
-  // Mirror Y so the C-opening faces -Y (Three.js +Z, toward the viewer)
-  const pts = rawPts.map(([y, z]) => [armTipY - y - armTipY / 2.0, z]);
+  // Center X and mirror Y so the C-opening faces -Y (Three.js +Z, toward the viewer)
+  const pts = rawPts.map(([x, y]) => [x - topZ / 2.0, armTipY / 2.0 - y]);
 
   let pen = draw(pts[0]);
   for (let i = 1; i < pts.length; i++) {
@@ -482,13 +483,13 @@ export function buildClip(rawParams) {
   }
   let r = pen
     .close()
-    .sketchOnPlane('YZ', -d.actualClipLen / 2.0)
+    .sketchOnPlane('XY')
     .extrude(d.actualClipLen);
 
-  // Subtle back-spine fillet
+  // Subtle back-spine fillet along vertical Z edges
   try {
     const fRad = Math.min(0.8, wall * 0.4);
-    r = r.fillet(fRad, (e) => e.inDirection('X').inPlane('XZ', armTipY / 2.0));
+    r = r.fillet(fRad, (e) => e.inDirection('Z').inPlane('XZ', armTipY / 2.0));
   } catch {
     // keep crisp edges if fillet skipped
   }
