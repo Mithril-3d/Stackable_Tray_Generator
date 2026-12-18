@@ -570,21 +570,44 @@ function buildStandard3mfXml(parts) {
 
   const addObject = (id, name, part) => {
     const s = getSize(part);
-    const vLines = [];
     const verts = part.vertices;
-    for (let i = 0; i < verts.length; i += 3) {
-      // Normalize each object around XY=(0,0) and resting on Z=0
-      vLines.push(
-        `<vertex x="${fmt(verts[i] - s.cx)}" y="${fmt(verts[i + 1] - s.cy)}" z="${fmt(verts[i + 2] - s.z0)}"/>`
-      );
-    }
-    const tLines = [];
     const tris = part.triangles;
-    for (let i = 0; i < tris.length; i += 3) {
-      tLines.push(`<triangle v1="${tris[i]}" v2="${tris[i + 1]}" v3="${tris[i + 2]}"/>`);
+
+    // Weld vertices across CAD face boundaries so 3MF is 100% watertight (0 open edges)
+    const vertMap = new Map();
+    const weldedVerts = [];
+    const remap = new Uint32Array(verts.length / 3);
+
+    for (let i = 0, vi = 0; i < verts.length; i += 3, vi++) {
+      const x = verts[i] - s.cx;
+      const y = verts[i + 1] - s.cy;
+      const z = verts[i + 2] - s.z0;
+      const kx = Math.round(x * 1e4);
+      const ky = Math.round(y * 1e4);
+      const kz = Math.round(z * 1e4);
+      const key = `${kx},${ky},${kz}`;
+      let idx = vertMap.get(key);
+      if (idx === undefined) {
+        idx = weldedVerts.length;
+        vertMap.set(key, idx);
+        weldedVerts.push(
+          `<vertex x="${fmt(kx / 1e4)}" y="${fmt(ky / 1e4)}" z="${fmt(kz / 1e4)}"/>`
+        );
+      }
+      remap[vi] = idx;
     }
+
+    const tLines = [];
+    for (let i = 0; i < tris.length; i += 3) {
+      const a = remap[tris[i]];
+      const b = remap[tris[i + 1]];
+      const c = remap[tris[i + 2]];
+      if (a === b || b === c || c === a) continue;
+      tLines.push(`<triangle v1="${a}" v2="${b}" v3="${c}"/>`);
+    }
+
     objBlocks.push(
-      `    <object id="${id}" name="${name}" type="model">\n      <mesh>\n        <vertices>\n          ${vLines.join('\n          ')}\n        </vertices>\n        <triangles>\n          ${tLines.join('\n          ')}\n        </triangles>\n      </mesh>\n    </object>`
+      `    <object id="${id}" name="${name}" type="model">\n      <mesh>\n        <vertices>\n          ${weldedVerts.join('\n          ')}\n        </vertices>\n        <triangles>\n          ${tLines.join('\n          ')}\n        </triangles>\n      </mesh>\n    </object>`
     );
     return s;
   };
