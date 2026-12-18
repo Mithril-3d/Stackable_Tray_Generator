@@ -4,7 +4,7 @@ import { TRANSLATIONS } from './i18n.js';
 import { computeDimensions } from './cad/trayCad.js';
 import { TrayViewer } from './viewer.js';
 
-const STORAGE_KEY = 'stackable_tray_web_v3';
+const STORAGE_KEY = 'stackable_tray_web_v4';
 
 const DEFAULT_MODEL_COLORS = {
   box: '#d5dbe3',
@@ -17,50 +17,50 @@ const PRESETS = {
     grid_x: 3, grid_y: 3, sample_w: 26, sample_h: 26, clearance: 0.8,
     notch_w: 8, slope_depth: 0.4, pocket_depth: 2, floor_th: 1.6,
     step_h: 2, step_w: 4, stack_gap: 0.6, margin_h: 0,
-    snap_enabled: true, snap_hook_h: 0.2, snap_groove_h: 0.4, snap_tab_w: 4,
+    snap_enabled: true, snap_hook_h: 0.35, snap_groove_h: 0.5, snap_tab_w: 4,
     snap_beam_len: 6, snap_slit_w: 0.8, snap_spacing: 45,
     clip_groove_enabled: true, clip_groove_w: 1.4, clip_groove_d: 0.4,
-    clip_stack_count: 2, clip_include_lid: false, clip_length: 10,
+    clip_stack_count: 2, clip_include_lid: false, clip_length: 20,
     clip_wall_th: 2.0, clip_clearance: 0.2,
   },
   'preset-26-4x4': {
     grid_x: 4, grid_y: 4, sample_w: 26, sample_h: 26, clearance: 0.8,
     notch_w: 8, slope_depth: 0.4, pocket_depth: 2, floor_th: 1.6,
     step_h: 2, step_w: 4, stack_gap: 0.6, margin_h: 0,
-    snap_enabled: true, snap_hook_h: 0.2, snap_groove_h: 0.4, snap_tab_w: 4,
+    snap_enabled: true, snap_hook_h: 0.35, snap_groove_h: 0.5, snap_tab_w: 4,
     snap_beam_len: 6, snap_slit_w: 0.8, snap_spacing: 45,
     clip_groove_enabled: true, clip_groove_w: 1.4, clip_groove_d: 0.4,
-    clip_stack_count: 2, clip_include_lid: false, clip_length: 10,
+    clip_stack_count: 2, clip_include_lid: false, clip_length: 20,
     clip_wall_th: 2.0, clip_clearance: 0.2,
   },
   'preset-20-4x4': {
     grid_x: 4, grid_y: 4, sample_w: 20, sample_h: 20, clearance: 0.8,
     notch_w: 8, slope_depth: 0.4, pocket_depth: 2, floor_th: 1.6,
     step_h: 2, step_w: 4, stack_gap: 0.6, margin_h: 0,
-    snap_enabled: true, snap_hook_h: 0.2, snap_groove_h: 0.4, snap_tab_w: 4,
+    snap_enabled: true, snap_hook_h: 0.35, snap_groove_h: 0.5, snap_tab_w: 4,
     snap_beam_len: 6, snap_slit_w: 0.8, snap_spacing: 45,
     clip_groove_enabled: true, clip_groove_w: 1.4, clip_groove_d: 0.4,
-    clip_stack_count: 2, clip_include_lid: false, clip_length: 10,
+    clip_stack_count: 2, clip_include_lid: false, clip_length: 20,
     clip_wall_th: 2.0, clip_clearance: 0.2,
   },
   'preset-35-2x2': {
     grid_x: 2, grid_y: 2, sample_w: 35, sample_h: 35, clearance: 0.8,
     notch_w: 8, slope_depth: 0.4, pocket_depth: 3, floor_th: 1.6,
     step_h: 2, step_w: 4, stack_gap: 0.6, margin_h: 0,
-    snap_enabled: true, snap_hook_h: 0.2, snap_groove_h: 0.4, snap_tab_w: 4,
+    snap_enabled: true, snap_hook_h: 0.35, snap_groove_h: 0.5, snap_tab_w: 4,
     snap_beam_len: 6, snap_slit_w: 0.8, snap_spacing: 40,
     clip_groove_enabled: true, clip_groove_w: 1.4, clip_groove_d: 0.4,
-    clip_stack_count: 2, clip_include_lid: false, clip_length: 10,
+    clip_stack_count: 2, clip_include_lid: false, clip_length: 20,
     clip_wall_th: 2.0, clip_clearance: 0.2,
   },
   'preset-custom': {
     grid_x: 2, grid_y: 2, sample_w: 30, sample_h: 30, clearance: 0.8,
     notch_w: 8, slope_depth: 0.4, pocket_depth: 3, floor_th: 1.6,
     step_h: 2, step_w: 4, stack_gap: 0.6, margin_h: 0,
-    snap_enabled: true, snap_hook_h: 0.2, snap_groove_h: 0.4, snap_tab_w: 4,
+    snap_enabled: true, snap_hook_h: 0.35, snap_groove_h: 0.5, snap_tab_w: 4,
     snap_beam_len: 6, snap_slit_w: 0.8, snap_spacing: 40,
     clip_groove_enabled: true, clip_groove_w: 1.4, clip_groove_d: 0.4,
-    clip_stack_count: 2, clip_include_lid: false, clip_length: 10,
+    clip_stack_count: 2, clip_include_lid: false, clip_length: 20,
     clip_wall_th: 2.0, clip_clearance: 0.2,
   },
 };

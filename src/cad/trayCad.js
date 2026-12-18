@@ -50,8 +50,8 @@ export function computeDimensions(raw = {}) {
 
   // Snap-fit params
   const snapEnabled = Boolean(raw.snap_enabled ?? true);
-  const snapHookH = Math.max(0.05, Number(raw.snap_hook_h ?? 0.2));
-  const snapGrooveH = Math.max(0.05, Number(raw.snap_groove_h ?? 0.4));
+  const snapHookH = Math.max(0.05, Number(raw.snap_hook_h ?? 0.35));
+  const snapGrooveH = Math.max(0.05, Number(raw.snap_groove_h ?? 0.5));
   const snapTabW = Math.max(1.5, Number(raw.snap_tab_w ?? 4.0));
   const snapBeamLen = Math.max(2.0, Number(raw.snap_beam_len ?? 6.0));
   const snapSlitW = Math.max(0.2, Number(raw.snap_slit_w ?? 0.8));
@@ -63,11 +63,11 @@ export function computeDimensions(raw = {}) {
   const clipGrooveD = Math.max(0.2, Number(raw.clip_groove_d ?? 0.4));
   const clipStackCount = Math.max(1, Math.min(20, Math.round(Number(raw.clip_stack_count) || 2)));
   const clipIncludeLid = Boolean(raw.clip_include_lid ?? false);
-  const clipLengthInput = Number(raw.clip_length ?? 10.0);
+  const clipLengthInput = Number(raw.clip_length ?? 20.0);
   const clipWallTh = Math.max(1.2, Number(raw.clip_wall_th ?? 2.0));
   const clipClearance = Math.max(0.05, Number(raw.clip_clearance ?? 0.2));
 
-  const actualClipLen = Math.max(4.0, clipLengthInput > 0 ? clipLengthInput : 10.0);
+  const actualClipLen = Math.max(4.0, clipLengthInput > 0 ? clipLengthInput : 20.0);
   const stackPitch = bodyH + stackGap;
   const clipSpanH = clipIncludeLid
     ? clipStackCount * stackPitch + lidBodyH
