@@ -181,8 +181,13 @@ function syncSubPanels() {
     snapDetails.style.display = document.getElementById('snap-enabled').checked ? 'block' : 'none';
   }
   const clipDetails = document.getElementById('clip-details');
+  const clipOn = document.getElementById('clip-groove-enabled').checked;
   if (clipDetails) {
-    clipDetails.style.display = document.getElementById('clip-groove-enabled').checked ? 'block' : 'none';
+    clipDetails.style.display = clipOn ? 'block' : 'none';
+  }
+  const btn3mf = document.getElementById('btn-export-3mf');
+  if (btn3mf) {
+    btn3mf.textContent = clipOn ? t('btnExport3mf') : t('btnExport3mfNoClip');
   }
 }
 
@@ -273,6 +278,7 @@ function applyTranslations() {
   document.getElementById('svg-lbl-floor-th').textContent = t('svgFloorTh');
   document.getElementById('svg-lbl-step-w').textContent = t('svgStepW');
 
+  syncSubPanels();
   syncBoxOnlyFields();
   updateSummaryAndDiagram();
   if (viewer) viewer.refreshDimensionLabels(t('dimPocketPrefix'));
